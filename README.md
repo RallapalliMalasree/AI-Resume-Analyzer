@@ -1,31 +1,57 @@
 # AI Resume Analyzer
 
-An NLP-based system for ranking resumes against job descriptions using embeddings and semantic similarity.
+FastAPI service that compares a resume with a job description, calculates an embedding-based similarity score, and identifies matched and missing technical skills.
 
-## Goals
-- Extract and normalize text from resumes and job descriptions
-- Generate semantic embeddings with transformer models
-- Rank candidates using cosine similarity
-- Explain matched skills and important gaps
-- Support repeatable evaluation and iterative tuning
+## Features
 
-## Proposed architecture
-A preprocessing pipeline cleans and segments documents. A sentence-transformer model generates embeddings, a similarity layer scores candidates, and an API exposes ranking results. Evaluation datasets track matching quality over time.
+- `POST /analyze` matching API
+- Semantic embeddings through Sentence Transformers when installed
+- Deterministic local embedding fallback for offline development
+- Skill matching and gap analysis
+- Pydantic validation and OpenAPI documentation
+- Automated tests, Docker support, and GitHub Actions CI
 
-## Technology
-Python, FastAPI, Hugging Face Transformers, Sentence Transformers, Scikit-learn, Pandas, NumPy
+## Run locally
 
-## Planned structure
-- `app/` API and ranking pipeline
-- `tests/` unit and evaluation tests
-- `data/` sample anonymized inputs
-- `notebooks/` experiments and analysis
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+uvicorn app.main:app --reload
+```
 
-## Evaluation
-The project targets measurable ranking quality using labeled resume-job pairs, precision-oriented review, and error analysis. The resume project achieved approximately 85% matching accuracy during iterative tuning.
+Open `http://localhost:8000/docs` for the interactive API documentation.
 
-## Roadmap
-Implement document ingestion, embedding generation, ranking APIs, evaluation scripts, Docker support, CI, and example requests.
+For transformer embeddings, install the optional dependency:
+
+```bash
+pip install -e '.[ml]'
+```
+
+## Example
+
+```bash
+curl -X POST http://localhost:8000/analyze \
+  -H 'Content-Type: application/json' \
+  --data @sample_data/request.json
+```
+
+The response contains a percentage similarity score, matched skills, missing skills, and a recommendation for tailoring the resume.
+
+## Test
+
+```bash
+pytest -q
+```
+
+## Architecture
+
+1. Validate resume and job-description text.
+2. Generate normalized document embeddings.
+3. Calculate cosine similarity.
+4. Extract skills from both documents.
+5. Return matched skills, gaps, and an application recommendation.
 
 ## Author
+
 Malasree Rallapalli
